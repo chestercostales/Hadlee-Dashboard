@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Hadlee's Daily Space</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Hadlee's Day" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <style>
+    :root {
+      --bg: #f8f5f0;
+      --card: #ffffff;
+      --card-soft: #f2ede6;
+      --text: #3a3532;
+      --muted: #786e66;
+      --accent: #7fa99b;
+      --accent-soft: #e6f0ec;
+      --accent-text: #2e5448;
+      --warm: #e6b89c;
+      --warm-soft: #fdf2ec;
+      --lavender: #b8a9c9;
+      --lavender-soft: #f3eff7;
+      --border: #e6dfd5;
+      --shadow: 0 6px 20px rgba(58, 53, 50, 0.06);
+      --radius: 20px;
+    }
+
+    body.dark {
+      --bg: #1e1d20;
+      --card: #28262b;
+      --card-soft: #312f35;
+      --text: #f0ece6;
+      --muted: #b0a89f;
+      --accent: #8cb8a9;
+      --accent-soft: #263631;
+      --accent-text: #b7dfd1;
+      --warm: #d9a78b;
+      --warm-soft: #382c26;
+      --lavender: #c2b2d4;
+      --lavender-soft: #322c3a;
+      --border: #3a373f;
+      --shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Rounded Mplus 1c", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+
+    .app {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 4px 2px;
+    }
+
+    .greeting h1 {
+      margin: 0;
+      font-size: 1.65rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .greeting p {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .icon-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 50%;
+      width: 42px;
+      height: 42px;
+      font-size: 1.15rem;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: transform 0.15s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.94);
+    }
+
+    /* Cards */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .subtitle {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin: -6px 0 14px;
+    }
+
+    /* Gentle Reminder Card */
+    .reminder-card {
+      background: var(--lavender-soft);
+      border: 1px solid transparent;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 16px 20px;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .reminder-card:active {
+      transform: scale(0.99);
+    }
+
+    .reminder-badge {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .reminder-text {
+      font-size: 1.02rem;
+      font-weight: 600;
+      margin: 0;
+    }
+
+    .reminder-hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* Mood / Check-in */
+    .mood-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
+      gap: 10px;
+    }
+
+    .mood-btn {
+      background: var(--card-soft);
+      border: 2px solid transparent;
+      border-radius: 16px;
+      padding: 12px 8px;
+      text-align: center;
+      cursor: pointer;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .mood-btn .emoji {
+      font-size: 1.45rem;
+    }
+
+    .mood-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    /* Calming Tools & Breath Circle */
+    .tools-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .pill-btn {
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.1s ease;
+    }
+
+    .pill-btn:active {
+      transform: scale(0.96);
+    }
+
+    .pill-btn.primary {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .breath-box {
+      margin-top: 14px;
+      background: var(--accent-soft);
+      border-radius: 16px;
+      padding: 20px;
+      text-align: center;
+      display: none;
+    }
+
+    .breath-box.show {
+      display: block;
+    }
+
+    .breath-circle {
+      width: 90px;
+      height: 90px;
+      margin: 10px auto 14px;
+      border-radius: 50%;
+      background: var(--accent);
+      opacity: 0.8;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.9rem;
+      transition: transform 3.5s ease-in-out;
+    }
+
+    .breath-circle.expand {
+      transform: scale(1.38);
+    }
+
+    .breath-status {
+      font-weight: 600;
+      font-size: 0.98rem;
+      margin: 0;
+      color: var(--accent-text);
+    }
+
+    .tool-tip {
+      margin-top: 12px;
+      padding: 12px 14px;
+      background: var(--warm-soft);
+      border-radius: 14px;
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    .tool-tip.show {
+      display: block;
+    }
+
+    /* Tasks / Daily Anchors */
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .task-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--card-soft);
+      padding: 12px 14px;
+      border-radius: 16px;
+      border: 2px solid transparent;
+      transition: all 0.2s ease;
+    }
+
+    .task-item.done {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .task-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+      cursor: pointer;
+    }
+
+    .check-circle {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid var(--muted);
+      display: grid;
+      place-items: center;
+      font-size: 0.95rem;
+      color: #fff;
+      flex-shrink: 0;
+      transition: all 0.2s ease;
+    }
+
+    .task-item.done .check-circle {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .task-text {
+      font-size: 0.97rem;
+      font-weight: 600;
+    }
+
+    .task-item.done .task-text {
+      color: var(--accent-text);
+    }
+
+    .effort-tag {
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      white-space: nowrap;
+      font-family: inherit;
+      font-weight: 600;
+    }
+
+    .task-item.done .effort-tag {
+      background: rgba(255,255,255,0.65);
+      color: var(--accent-text);
+      border-color: transparent;
+    }
+
+    body.dark .task-item.done .effort-tag {
+      background: rgba(0,0,0,0.2);
+    }
+
+    .delete-task {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 1rem;
+      cursor: pointer;
+      padding: 4px;
+      opacity: 0.6;
+    }
+
+    .delete-task:hover {
+      opacity: 1;
+    }
+
+    .add-task-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .add-task-row input {
+      flex: 1;
+      border: 1px solid var(--border);
+      background: var(--card-soft);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-family: inherit;
+      font-size: 0.92rem;
+    }
+
+    /* Proud Moment */
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .starter-chip {
+      background: var(--warm-soft);
+      border: none;
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 92px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--card-soft);
+      color: var(--text);
+      padding: 14px;
+      font-family: inherit;
+      font-size: 0.96rem;
+      resize: vertical;
+    }
+
+    .proud-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .save-status {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .notes-drawer {
+      margin-top: 14px;
+      border-top: 1px dashed var(--border);
+      padding-top: 14px;
+      display: none;
+    }
+
+    .notes-drawer.show {
+      display: block;
+    }
+
+    .past-note {
+      background: var(--card-soft);
+      padding: 12px 14px;
+      border-radius: 14px;
+      margin-bottom: 8px;
+      font-size: 0.92rem;
+    }
+
+    .past-note-date {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.82rem;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="greeting">
+        <h1 id="greetingTitle">Hi, Hadlee</h1>
+        <p id="dateText"></p>
+      </div>
+      <button class="icon-btn" id="themeToggle" title="Toggle light/dark mode" aria-label="Toggle theme">🌙</button>
+    </header>
+
+    <!-- Gentle Reminder -->
+    <section class="card reminder-card" id="reminderCard" role="button" tabindex="0">
+      <div>
+        <div class="reminder-badge">No Sorry Needed</div>
+        <p class="reminder-text" id="reminderText"></p>
+        <div class="reminder-hint">Tap for another gentle reminder</div>
+      </div>
+      <div style="font-size: 1.8rem;" aria-hidden="true">💛</div>
+    </section>
+
+    <!-- Quick Check-In -->
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">How I'm Feeling Right Now</h2>
+      </div>
+      <p class="subtitle">Just noticing—no right or wrong answer. Skip it anytime.</p>
+      <div class="mood-grid" id="moodGrid">
+        <button class="mood-btn" data-mood="calm"><span class="emoji">😌</span>Calm</button>
+        <button class="mood-btn" data-mood="good"><span class="emoji">🙂</span>Pretty Good</button>
+        <button class="mood-btn" data-mood="wiggly"><span class="emoji">🌀</span>Busy Brain</button>
+        <button class="mood-btn" data-mood="worried"><span class="emoji">🌧️</span>A Bit Worried</button>
+        <button class="mood-btn" data-mood="pass"><span class="emoji">☁️</span>Pass for Now</button>
+      </div>
+
+      <div class="tools-row">
+        <button class="pill-btn primary" id="breathBtn">🌬️ Take 3 Breaths</button>
+        <button class="pill-btn" data-tip="Visit Apple & Pumpkin for 2 quiet minutes and listen to their little squeaks.">🐹 Visit Apple & Pumpkin</button>
+        <button class="pill-btn" data-tip="Grab a glass of water and stretch your arms all the way up to the ceiling.">💧 Water & Stretch</button>
+        <button class="pill-btn" data-tip="Pick one tiny step to start—you don't have to finish everything at once.">🧩 One Tiny Step</button>
+      </div>
+
+      <div class="breath-box" id="breathBox">
+        <div class="breath-circle" id="breathCircle">Ready</div>
+        <p class="breath-status" id="breathStatus">Tap "Take 3 Breaths" whenever you want a slow reset.</p>
+      </div>
+
+      <div class="tool-tip" id="toolTip"></div>
+    </section>
+
+    <!-- Daily Anchors / Tasks -->
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">Today's Anchors</h2>
+      </div>
+      <p class="subtitle">Little things to remember today. Tap a task when done, or tap the effort tag to change it.</p>
+      <div class="task-list" id="taskList"></div>
+      <div class="add-task-row">
+        <input type="text" id="newTaskInput" placeholder="Add your own reminder..." maxlength="60" />
+        <button class="pill-btn primary" id="addTaskBtn">+ Add</button>
+      </div>
+    </section>
+
+    <!-- Proud Moment Journal -->
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">My Proud Moment</h2>
+        <button class="pill-btn" id="toggleHistoryBtn">Past Notes</button>
+      </div>
+      <p class="subtitle">What is one thing YOU liked about your effort today? No grades, no sign-offs—just your own take.</p>
+
+      <div class="chip-row">
+        <button class="starter-chip">I kept trying when something felt tricky</button>
+        <button class="starter-chip">I took a break when I needed one</button>
+        <button class="starter-chip">I noticed my own good idea</button>
+        <button class="starter-chip">I was kind to myself today</button>
+      </div>
+
+      <textarea id="proudInput" placeholder="Write something you're proud of..."></textarea>
+
+      <div class="proud-actions">
+        <span class="save-status" id="saveStatus">Saved privately on this device</span>
+        <button class="pill-btn primary" id="saveProudBtn">Save Note</button>
+      </div>
+
+      <div class="notes-drawer" id="notesDrawer"></div>
+    </section>
+
+    <footer>
+      This space is just for you. Every day starts fresh.
+    </footer>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "hadlee_daily_space_v1";
+
+    const REMINDERS = [
+      "Mistakes are just practice—no sorry needed.",
+      "You don't have to be perfect to be doing great.",
+      "Your best is allowed to look different every day.",
+      "Asking for help is brave, not a bother.",
+      "You are the boss of checking in with yourself.",
+      "It's okay to pause, breathe, and try again.",
+      "Learning feels messy sometimes—and that's normal.",
+      "You don't need to apologize for taking up space."
+    ];
+
+    const DEFAULT_TASKS = [
+      { id: "gp", text: "Feed Apple & Pumpkin", done: false, effort: "I tried" },
+      { id: "school", text: "School work", done: false, effort: "Working on it" },
+      { id: "clothes", text: "Pick up dirty clothes", done: false, effort: "I tried" },
+      { id: "toys", text: "Put away loose toys", done: false, effort: "I tried" },
+      { id: "tidy", text: "Clear my spot after eating", done: false, effort: "I tried" }
+    ];
+
+    const EFFORT_LABELS = ["I tried", "Working on it", "Asked for help", "Figured it out!"];
+
+    function getTodayKey() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return {
+        dark: false,
+        lastDate: getTodayKey(),
+        mood: null,
+        tasks: JSON.parse(JSON.stringify(DEFAULT_TASKS)),
+        proudNotes: []
+      };
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    let state = loadState();
+
+    // Gentle daily reset (wipes checkmarks & mood clean each new day, keeps custom tasks & proud notes)
+    const todayKey = getTodayKey();
+    if (state.lastDate !== todayKey) {
+      state.lastDate = todayKey;
+      state.mood = null;
+      state.tasks = state.tasks.map(t => ({ ...t, done: false }));
+      saveState();
+    }
+
+    // Header date & greeting
+    const now = new Date();
+    const hour = now.getHours();
+    const greeting = hour < 12 ? "Good morning, Hadlee" : hour < 17 ? "Hi, Hadlee" : "Good evening, Hadlee";
+    document.getElementById("greetingTitle").textContent = greeting;
+    document.getElementById("dateText").textContent = now.toLocaleDateString(undefined, {
+      weekday: "long",
+      month: "long",
+      day: "numeric"
+    });
+
+    // Dark mode
+    const themeToggle = document.getElementById("themeToggle");
+    function applyTheme() {
+      document.body.classList.toggle("dark", !!state.dark);
+      themeToggle.textContent = state.dark ? "☀️" : "🌙";
+    }
+    applyTheme();
+    themeToggle.addEventListener("click", () => {
+      state.dark = !state.dark;
+      applyTheme();
+      saveState();
+    });
+
+    // Rotating No Sorry Needed reminder
+    let reminderIdx = Math.floor(Math.random() * REMINDERS.length);
+    const reminderText = document.getElementById("reminderText");
+    function showReminder() {
+      reminderText.textContent = REMINDERS[reminderIdx];
+    }
+    showReminder();
+    document.getElementById("reminderCard").addEventListener("click", () => {
+      reminderIdx = (reminderIdx + 1) % REMINDERS.length;
+      showReminder();
+    });
+
+    // Mood check-in
+    const moodBtns = document.querySelectorAll(".mood-btn");
+    function renderMood() {
+      moodBtns.forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.mood === state.mood);
+      });
+    }
+    renderMood();
+    moodBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.mood = state.mood === btn.dataset.mood ? null : btn.dataset.mood;
+        renderMood();
+        saveState();
+      });
+    });
+
+    // Quick calming tips
+    const toolTip = document.getElementById("toolTip");
+    document.querySelectorAll(".pill-btn[data-tip]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        toolTip.textContent = btn.dataset.tip;
+        toolTip.classList.add("show");
+      });
+    });
+
+    // Interactive 3-breath guide
+    const breathBtn = document.getElementById("breathBtn");
+    const breathBox = document.getElementById("breathBox");
+    const breathCircle = document.getElementById("breathCircle");
+    const breathStatus = document.getElementById("breathStatus");
+    let breathing = false;
+
+    breathBtn.addEventListener("click", () => {
+      breathBox.classList.add("show");
+      if (breathing) return;
+      breathing = true;
+      let count = 0;
+
+      function cycle() {
+        if (count >= 3) {
+          breathCircle.classList.remove("expand");
+          breathCircle.textContent = "Nice";
+          breathStatus.textContent = "3 slow breaths done. How do your shoulders feel now?";
+          breathing = false;
+          return;
+        }
+        count++;
+        breathCircle.textContent = "In";
+        breathCircle.classList.add("expand");
+        breathStatus.textContent = `Breath ${count} of 3: Breathe in slowly...`;
+        setTimeout(() => {
+          breathCircle.textContent = "Out";
+          breathCircle.classList.remove("expand");
+          breathStatus.textContent = `Breath ${count} of 3: Breathe out gently...`;
+          setTimeout(cycle, 3800);
+        }, 3800);
+      }
+      cycle();
+    });
+
+// Tasks
+    const taskList = document.getElementById("taskList");
+    function renderTasks() {
+      taskList.innerHTML = "";
+      state.tasks.forEach((task, idx) => {
+        const row = document.createElement("div");
+        row.className = "task-item" + (task.done ? " done" : "");
+
+        const left = document.createElement("div");
+        left.className = "task-left";
+        left.innerHTML = `<div class="check-circle">${task.done ? "✓" : ""}</div><div class="task-text"></div>`;
+        left.querySelector(".task-text").textContent = task.text;
+        left.addEventListener("click", () => {
+          task.done = !task.done;
+          if (task.done && task.effort === "Working on it") {
+            task.effort = "Figured it out!";
+          }
+          renderTasks();
+          saveState();
+        });
+
+        const effortBtn = document.createElement("button");
+        effortBtn.className = "effort-tag";
+        effortBtn.textContent = task.effort || "I tried";
+        effortBtn.title = "Tap to switch label";
+        effortBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const current = EFFORT_LABELS.indexOf(task.effort);
+          task.effort = EFFORT_LABELS[(current + 1) % EFFORT_LABELS.length];
+          renderTasks();
+          saveState();
+        });
+
+        const delBtn = document.createElement("button");
+        delBtn.className = "delete-task";
+        delBtn.textContent = "✕";
+        delBtn.title = "Remove task";
+        delBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          state.tasks.splice(idx, 1);
+          renderTasks();
+          saveState();
+        });
+
+        row.appendChild(left);
+        row.appendChild(effortBtn);
+        row.appendChild(delBtn);
+        taskList.appendChild(row);
+      });
+    }
+    renderTasks();
+
+    const newTaskInput = document.getElementById("newTaskInput");
+    function addTask() {
+      const val = newTaskInput.value.trim();
+      if (!val) return;
+      state.tasks.push({
+        id: "t_" + Date.now(),
+        text: val,
+        done: false,
+        effort: "I tried"
+      });
+      newTaskInput.value = "";
+      renderTasks();
+      saveState();
+    }
+    document.getElementById("addTaskBtn").addEventListener("click", addTask);
+    newTaskInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") addTask();
+    });
+
+    // Proud Moment journal
+    const proudInput = document.getElementById("proudInput");
+    const saveStatus = document.getElementById("saveStatus");
+    const notesDrawer = document.getElementById("notesDrawer");
+
+    document.querySelectorAll(".starter-chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        const cur = proudInput.value.trim();
+        proudInput.value = cur ? `${cur} ${chip.textContent}` : chip.textContent;
+        proudInput.focus();
+      });
+    });
+
+    function renderHistory() {
+      notesDrawer.innerHTML = "";
+      if (!state.proudNotes.length) {
+        notesDrawer.innerHTML = `<div class="subtitle" style="margin:0;">Your saved proud notes will show up here whenever you want to look back.</div>`;
+        return;
+      }
+      state.proudNotes.slice(0, 12).forEach(note => {
+        const div = document.createElement("div");
+        div.className = "past-note";
+        div.innerHTML = `<div class="past-note-date"></div><div class="past-note-body"></div>`;
+        div.querySelector(".past-note-date").textContent = note.date;
+        div.querySelector(".past-note-body").textContent = note.text;
+        notesDrawer.appendChild(div);
+      });
+    }
+
+    document.getElementById("saveProudBtn").addEventListener("click", () => {
+      const text = proudInput.value.trim();
+      if (!text) return;
+      state.proudNotes.unshift({
+        date: new Date().toLocaleDateString(undefined, { month: "short", day: "numeric" }),
+        text
+      });
+      proudInput.value = "";
+      saveState();
+      renderHistory();
+      saveStatus.textContent = "Saved! That's a great thing to notice about yourself.";
+      setTimeout(() => {
+        saveStatus.textContent = "Saved privately on this device";
+      }, 3500);
+    });
+
+    document.getElementById("toggleHistoryBtn").addEventListener("click", () => {
+      renderHistory();
+      notesDrawer.classList.toggle("show");
+    });
+  </script>
+</body>
+</html>
